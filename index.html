@@ -549,6 +549,7 @@ footer{padding:40px 0 50px}
       </div>
       <div class="hero-ctas reveal d4">
         <a class="btn btn-primary" id="tqCta" href="#" target="_blank" rel="noopener"><span data-i18n="tqCta"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-glass" id="tqSite" href="#" target="_blank" rel="noopener" hidden data-i18n="tqSite"></a>
         <a class="btn btn-glass" id="tqLink" href="#" target="_blank" rel="noopener" hidden data-i18n="tqLink"></a>
       </div>
     </div>
@@ -708,7 +709,8 @@ const tg = a => a.map(t => `<span>${t}</span>`).join("");
    Torque: preencha para aparecer a prova social e o link no site.
    CHINA: coloque o caminho do vídeo/fotos (ex.: "media/cantao.mp4") quando tiver. */
 const TORQUE = {
-  instagram: "",            // ex.: "https://instagram.com/torque..."
+  instagram: "https://www.instagram.com/torque.fit/",
+  site: "https://www.torquefitacademias.com.br/evo/7921/page/landing-page",
   depoimentos: [            // ex.: { texto: "Equipamentos excelentes...", nome: "Carlos Silva", academia: "Academia X — RJ" }
   ],
   academias: [              // ex.: "Academia X" ou { logo: "media/logo-x.png", nome: "Academia X" }
@@ -764,6 +766,8 @@ function renderExtras(){
   tq.href = `https://wa.me/${WA}?text=${encodeURIComponent(d.tqMsg)}`;
   const tl = document.getElementById("tqLink");
   tl.hidden = !TORQUE.instagram; if (TORQUE.instagram) tl.href = TORQUE.instagram;
+  const ts = document.getElementById("tqSite");
+  ts.hidden = !TORQUE.site; if (TORQUE.site) ts.href = TORQUE.site;
   const hasProof = TORQUE.depoimentos.length || TORQUE.academias.length;
   document.getElementById("tqProof").hidden = !hasProof;
   document.getElementById("tqQuotes").innerHTML = TORQUE.depoimentos.map(q => `<article class="tq-q glass lit"><p>“${esc(q.texto)}”</p><div class="who"><b>${esc(q.nome)}</b>${q.academia ? " · " + esc(q.academia) : ""}</div></article>`).join("");
@@ -990,11 +994,11 @@ pt:{
   odList:li(["Busca e seleção de fabricantes","Negociação de preço e condições","Amostras, visita e inspeção na fábrica","Câmbio, frete internacional e seguro","Desembaraço com habilitação RADAR ilimitada","Produtos com a sua marca (private label)"]),
   odForK:"Ideal para", odFor:li(["Marcas que querem produto exclusivo","Varejistas e distribuidores","Redes e franquias","Empresas que querem importar sem montar estrutura própria"]),
   tqEyebrow:"Linha própria", tqTitle:'Torque: equipamentos <span class="grad">para a sua academia</span>',
-  tqLead:"Para academias, a Mercomex vende direto. A Torque é a nossa marca própria de equipamentos de musculação e cardio: importada, inspecionada e distribuída por nós. Você compra em reais, com nota fiscal brasileira, sem se preocupar com a importação.",
+  tqLead:"Torque é a nossa marca de equipamentos de musculação e cardio, e também a nossa rede de academias, a Torque Fit. Tudo o que vendemos para outras academias é testado todos os dias pelos alunos das nossas próprias unidades. Você compra direto da Mercomex, em reais, com nota fiscal brasileira.",
   tqf1t:"Compra direta em reais", tqf1d:"Nota fiscal brasileira, sem câmbio nem burocracia aduaneira",
   tqf2t:"Linha completa", tqf2d:"Musculação, cardio e acessórios para montar ou renovar sua academia",
-  tqf3t:"Qualidade inspecionada", tqf3d:"Cada lote verificado na fábrica antes do embarque",
-  tqCta:"Quero equipar minha academia", tqLink:"Ver a Torque no Instagram", tqSub:"by Mercomex", tqBadge:"Compra direta · Para academias",
+  tqf3t:"Testado nas nossas academias", tqf3d:"Os mesmos equipamentos estão em uso diário na rede Torque Fit",
+  tqCta:"Quero equipar minha academia", tqLink:"Instagram da Torque Fit", tqSite:"Conheça a Torque Fit", tqSub:"by Mercomex", tqBadge:"Compra direta · Para academias",
   tqProofT:"Academias que já treinam com Torque", tqMsg:"Olá! Tenho interesse na linha Torque para a minha academia.",
   chEyebrow:"Presença na China", chTitle:'A gente vai <span class="grad">até a fábrica</span>',
   chLead:"Participamos da Feira de Cantão, em Guangzhou, a maior feira de comércio exterior da China, e visitamos pessoalmente as fábricas com que trabalhamos. É lá que encontramos, testamos e negociamos cada produto que chega ao Brasil.",
@@ -1027,11 +1031,11 @@ en:{
   odList:li(["Finding and vetting manufacturers","Negotiating price and terms","Samples, factory visits and inspection","FX, international freight and insurance","Customs clearance under our unlimited RADAR license","Products under your brand (private label)"]),
   odForK:"Ideal for", odFor:li(["Brands seeking exclusive products","Retailers and distributors","Chains and franchises","Companies that want to import without an in-house team"]),
   tqEyebrow:"Our own line", tqTitle:'Torque: equipment <span class="grad">for your gym</span>',
-  tqLead:"For gyms, Mercomex sells direct. Torque is our own brand of strength and cardio equipment: imported, inspected and distributed by us. You buy in reais, with a Brazilian invoice, without dealing with the import.",
+  tqLead:"Torque is our brand of strength and cardio equipment, and also our own gym network, Torque Fit. Everything we sell to other gyms is tested every day by members at our own locations. You buy directly from Mercomex, in reais, with a Brazilian invoice.",
   tqf1t:"Direct purchase in BRL", tqf1d:"Brazilian invoice, no FX or customs paperwork",
   tqf2t:"Complete line", tqf2d:"Strength, cardio and accessories to build or upgrade your gym",
-  tqf3t:"Inspected quality", tqf3d:"Every batch checked at the factory before shipping",
-  tqCta:"Equip my gym", tqLink:"See Torque on Instagram", tqSub:"by Mercomex", tqBadge:"Direct purchase · For gyms",
+  tqf3t:"Tested in our own gyms", tqf3d:"The same equipment is in daily use across the Torque Fit network",
+  tqCta:"Equip my gym", tqLink:"Torque Fit on Instagram", tqSite:"Visit Torque Fit", tqSub:"by Mercomex", tqBadge:"Direct purchase · For gyms",
   tqProofT:"Gyms already training with Torque", tqMsg:"Hi! I'm interested in the Torque line for my gym.",
   chEyebrow:"Presence in China", chTitle:'We go <span class="grad">to the factory</span>',
   chLead:"We attend the Canton Fair in Guangzhou, China's largest trade fair, and visit the factories we work with in person. That's where we find, test and negotiate every product that reaches Brazil.",
@@ -1064,11 +1068,11 @@ zh:{
   odList:li(["寻找并筛选制造商","价格与条款谈判","样品、验厂与出货检验","换汇、国际运输与保险","以 RADAR 无限额资质办理清关","以您的品牌生产（贴牌）"]),
   odForK:"适合", odFor:li(["希望拥有独家产品的品牌","零售商与分销商","连锁与加盟企业","不想自建进口团队的企业"]),
   tqEyebrow:"自有品牌", tqTitle:'Torque：<span class="grad">为健身房打造的器材</span>',
-  tqLead:"对于健身房客户，Mercomex 直接销售。Torque 是我们的自有力量与有氧器材品牌，由我们进口、检验并在巴西分销。客户以雷亚尔购买，开具巴西发票，无需操心进口。",
+  tqLead:"Torque 是我们的力量与有氧器材品牌，也是我们自有的健身房连锁品牌 Torque Fit。我们卖给其他健身房的每一件器材，每天都在自家门店接受会员的实际使用检验。客户直接向 Mercomex 采购，以雷亚尔结算，开具巴西发票。",
   tqf1t:"雷亚尔直接采购", tqf1d:"巴西本地发票，无需换汇与清关",
   tqf2t:"完整产品线", tqf2d:"力量、有氧器械与配件，满足新建或升级需求",
-  tqf3t:"质量经过检验", tqf3d:"每批货物出运前均在工厂检验",
-  tqCta:"为我的健身房选购", tqLink:"在 Instagram 查看 Torque", tqSub:"by Mercomex", tqBadge:"直接采购 · 面向健身房",
+  tqf3t:"自家健身房实测", tqf3d:"同款器材每天在 Torque Fit 门店使用",
+  tqCta:"为我的健身房选购", tqLink:"Torque Fit Instagram", tqSite:"了解 Torque Fit", tqSub:"by Mercomex", tqBadge:"直接采购 · 面向健身房",
   tqProofT:"使用 Torque 的健身房", tqMsg:"您好！我对 Torque 健身器材感兴趣。",
   chEyebrow:"扎根中国", chTitle:'我们<span class="grad">亲赴工厂</span>',
   chLead:"我们参加在广州举办的中国最大的外贸展会——广交会，并亲自走访合作工厂。每一件运往巴西的产品，都是我们在那里发现、测试并谈妥的。",
