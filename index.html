@@ -295,6 +295,24 @@ h2{font-size:clamp(32px,4.4vw,52px);margin:18px 0 18px}
 .ch-map .d{stroke-dasharray:5 7;animation:dash 1.6s linear infinite}
 .ch-map text{font:600 15px var(--font);fill:#fff}
 .ch-map text.zh{font-weight:500;fill:rgba(255,255,255,.6);font-size:13px}
+.ch-map .arcs path{opacity:.28;transition:opacity .4s}
+.ch-map .arcs path.on{opacity:1}
+.pin{cursor:pointer;outline:none}
+.pin .hit{fill:transparent}
+.pin .dot{fill:#8FD0FF;stroke:rgba(255,255,255,.5);stroke-width:2;transition:fill .3s}
+.pin .pulse{fill:none;stroke:#E6BD6E;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.pin.active .dot{fill:#E6BD6E}
+.pin.active .pulse{animation:pinPulse 2s ease-out infinite}
+.pin:hover .dot,.pin:focus-visible .dot{fill:#fff}
+.pin text{transition:fill .3s}
+.pin.active text:not(.zh){fill:var(--gold-2)}
+@keyframes pinPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(4);opacity:0}}
+.ch-info{pointer-events:none;position:absolute;left:18px;top:18px;max-width:300px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px -14px rgba(3,12,32,.5)}
+.ch-info .k{display:block;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2)}
+.ch-info b{display:block;font-size:17px;font-weight:600;margin-top:4px}
+.ch-info p{font-size:13.5px;color:var(--ink-2);margin-top:4px;line-height:1.45}
+.ch-info.swap>*{animation:swapIn .5s cubic-bezier(.2,.7,.2,1) both}
+.ch-hint{position:absolute;right:18px;bottom:16px;font-size:12px;color:var(--ink-3)}
 .ch-cap{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:999px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .ch-cap i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 .ch-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:40px}
@@ -402,7 +420,12 @@ footer{padding:40px 0 50px}
   .od-list{grid-template-columns:1fr}
   .tq-card{padding:28px;min-height:320px}
   .ch-frame{aspect-ratio:4/3}
-  .ch-map text{font-size:20px}
+  .ch-map text{font-size:21px}
+  .ch-map text.zh{font-size:17px}
+  .ch-frame{aspect-ratio:auto;display:flex;flex-direction:column}
+  .ch-map{position:relative;inset:auto;aspect-ratio:4/3}
+  .ch-info{position:relative;left:auto;top:auto;max-width:none;margin:0 14px 14px}
+  .ch-hint{display:none}
   .stats-grid{gap:12px}
   .stat{padding:20px}
   .stat .n.langs{font-size:20px}
@@ -595,19 +618,12 @@ footer{padding:40px 0 50px}
             <linearGradient id="arcg" x1="0" x2="1"><stop stop-color="#E6BD6E"/><stop offset="1" stop-color="#8FD0FF"/></linearGradient>
           </defs>
           <rect width="600" height="412" fill="url(#dots)"/>
-          <path class="d" d="M236 292 Q 300 150 438 118" stroke="url(#arcg)" stroke-width="2.2" fill="none"/>
-          <path class="d" d="M236 292 Q 280 330 330 318" stroke="url(#arcg)" stroke-width="2.2" fill="none"/>
-          <path class="d" d="M330 318 Q 420 230 438 118" stroke="url(#arcg)" stroke-width="1.6" fill="none" opacity=".6"/>
-          <circle cx="236" cy="292" r="8" fill="#E6BD6E"><animate attributeName="r" values="8;9;8" dur="2s" repeatCount="indefinite"/></circle>
-          <circle cx="236" cy="292" r="8" fill="none" stroke="#E6BD6E" stroke-width="2"><animate attributeName="r" values="8;30" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2s" repeatCount="indefinite"/></circle>
-          <circle cx="330" cy="318" r="6" fill="#8FD0FF"/>
-          <circle cx="438" cy="118" r="6" fill="#8FD0FF"/>
-          <text x="140" y="270">Guangzhou</text><text class="zh" x="160" y="250">广州</text>
-          <text x="346" y="344">Shenzhen</text><text class="zh" x="346" y="364">深圳</text>
-          <text x="456" y="114">Yiwu</text><text class="zh" x="456" y="134">义乌</text>
+          <g class="arcs"><path class="d" data-k="sz" d="M170 330 Q 205 368 250 362" stroke="url(#arcg)" stroke-width="2.2" fill="none"/><path class="d" data-k="xm" d="M170 330 Q 265 262 360 300" stroke="url(#arcg)" stroke-width="2.2" fill="none"/><path class="d" data-k="yw" d="M170 330 Q 270 168 430 190" stroke="url(#arcg)" stroke-width="2.2" fill="none"/><path class="d" data-k="sd" d="M170 330 Q 228 108 400 70" stroke="url(#arcg)" stroke-width="2.2" fill="none"/></g>
+          <g class="pin" data-k="gz" transform="translate(170 330)" tabindex="0" role="button" aria-label="Guangzhou"><circle class="hit" r="22"/><circle class="pulse" r="8"/><circle class="dot" r="7"/><text x="-16" y="-12" text-anchor="end">Guangzhou</text><text class="zh" x="-16" y="6" text-anchor="end">广州</text></g><g class="pin" data-k="sz" transform="translate(250 362)" tabindex="0" role="button" aria-label="Shenzhen"><circle class="hit" r="22"/><circle class="pulse" r="8"/><circle class="dot" r="7"/><text x="16" y="24" text-anchor="start">Shenzhen</text><text class="zh" x="16" y="42" text-anchor="start">深圳</text></g><g class="pin" data-k="xm" transform="translate(360 300)" tabindex="0" role="button" aria-label="Xiamen"><circle class="hit" r="22"/><circle class="pulse" r="8"/><circle class="dot" r="7"/><text x="16" y="2" text-anchor="start">Xiamen</text><text class="zh" x="16" y="20" text-anchor="start">厦门</text></g><g class="pin" data-k="yw" transform="translate(430 190)" tabindex="0" role="button" aria-label="Yiwu"><circle class="hit" r="22"/><circle class="pulse" r="8"/><circle class="dot" r="7"/><text x="16" y="2" text-anchor="start">Yiwu</text><text class="zh" x="16" y="20" text-anchor="start">义乌</text></g><g class="pin" data-k="sd" transform="translate(400 70)" tabindex="0" role="button" aria-label="Shandong"><circle class="hit" r="22"/><circle class="pulse" r="8"/><circle class="dot" r="7"/><text x="16" y="2" text-anchor="start">Shandong</text><text class="zh" x="16" y="20" text-anchor="start">山东</text></g>
         </svg>
       </div>
-      <div class="ch-cap"><i></i><span data-i18n="chCap"></span></div>
+      <div class="ch-info" id="chInfo" aria-live="polite"><span class="k" id="chInfoK"></span><b id="chInfoT"></b><p id="chInfoD"></p></div>
+      <div class="ch-hint" data-i18n="chHint"></div>
     </div>
   </div>
   <div class="wrap ch-gallery" id="chGallery" hidden></div>
@@ -734,6 +750,8 @@ const PILL_POS = ["left:6%;top:14%", "right:6%;top:12%", "left:5%;bottom:14%", "
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let exIdx = 0, exManual = false;
+const MAP_ORDER = ["gz", "sd", "yw", "xm", "sz"];
+let chKey = "gz", chAuto = true;
 function renderExplorer(){
   const d = T[lang], ex = document.getElementById("explorer"), tabs = ex.querySelector(".ex-tabs");
   tabs.innerHTML = [1,2,3,4,5].map(n => `<button class="ex-tab" role="tab" data-i="${n-1}" style="--hue:${HUES[n-1]}"><span class="ti">${ICONS[n-1]}</span><span><b>${d["s"+n+"t"]}</b><small>${d["s"+n+"s"]}</small></span><span class="prog"><i></i></span></button>`).join("");
@@ -826,7 +844,7 @@ pt:{
   w1t:"Habilitação RADAR ilimitada",
   w1d:"Somos habilitados na modalidade ilimitada da Receita Federal: operamos cargas de qualquer valor, de um contêiner a parcerias de longo prazo.",
   w1sub:"Modalidade ilimitada · Receita Federal",
-  w2t:"Presença na China",w2d:"Visitamos fabricantes em polos como Guangzhou, Shenzhen e Yiwu e negociamos direto, sem intermediários.",
+  w2t:"Presença na China",w2d:"Visitamos fabricantes em polos como Guangzhou, Shandong, Xiamen, Shenzhen e Yiwu e negociamos direto, sem intermediários.",
   w3t:"Qualidade verificada",w3d:"Nada embarca sem inspeção física. Se não aprovamos pessoalmente, não sai da fábrica.",
   w4t:"Custo total transparente",w4d:"Cotação com o custo completo: produto, frete, seguro, impostos e despesas aduaneiras. Sem surpresas na chegada.",
   w5t:"Conformidade regulatória",w5d:"Atenção a certificações, classificação fiscal e normas de cada setor, para a mercadoria chegar regular e pronta para venda.",
@@ -887,7 +905,7 @@ en:{
   w1t:"Unlimited RADAR license",
   w1d:"We hold an unlimited RADAR license from Brazil's Federal Revenue: we can handle shipments of any value, from a single container to long-term partnerships.",
   w1sub:"Unlimited tier · Federal Revenue",
-  w2t:"Presence in China",w2d:"We visit manufacturers in hubs such as Guangzhou, Shenzhen and Yiwu and negotiate directly, with no middlemen.",
+  w2t:"Presence in China",w2d:"We visit manufacturers in hubs such as Guangzhou, Shandong, Xiamen, Shenzhen and Yiwu and negotiate directly, with no middlemen.",
   w3t:"Verified quality",w3d:"Nothing ships without physical inspection. If we haven't approved it in person, it doesn't leave the factory.",
   w4t:"Transparent total cost",w4d:"Quotes with the full landed cost: product, freight, insurance, taxes and customs fees. No surprises on arrival.",
   w5t:"Regulatory compliance",w5d:"Attention to certifications, tariff classification and sector standards, so goods arrive compliant and ready to sell.",
@@ -948,7 +966,7 @@ zh:{
   w1t:"RADAR 无限额资质",
   w1d:"我们持有巴西联邦税务局颁发的无限额 RADAR 进口资质，可承接任意金额的货物，从单个集装箱到长期合作。",
   w1sub:"无限额类别 · 巴西联邦税务局",
-  w2t:"扎根中国",w2d:"我们走访广州、深圳、义乌等产业中心的制造商，直接谈判，没有中间商。",
+  w2t:"扎根中国",w2d:"我们走访广州、山东、厦门、深圳、义乌等产业中心的制造商，直接谈判，没有中间商。",
   w3t:"质量有保障",w3d:"所有货物出运前必须经过实物检验。未经我们亲自确认，绝不出厂。",
   w4t:"总成本透明",w4d:"报价包含完整到岸成本：货款、运费、保险、税费和清关费用。到货无意外。",
   w5t:"合规保障",w5d:"关注各行业的认证、税则归类和标准，确保货物合规到港、即可销售。",
@@ -1000,9 +1018,15 @@ pt:{
   tqf3t:"Testado nas nossas academias", tqf3d:"Os mesmos equipamentos estão em uso diário na rede Torque Fit",
   tqCta:"Quero equipar minha academia", tqLink:"Instagram da Torque Fit", tqSite:"Conheça a Torque Fit", tqSub:"by Mercomex", tqBadge:"Compra direta · Para academias",
   tqProofT:"Academias que já treinam com Torque", tqMsg:"Olá! Tenho interesse na linha Torque para a minha academia.",
+  chPins:{gz:["Guangzhou · 广州","Feira de Cantão","Fornecedores de todos os nossos setores, reunidos na maior feira de comércio exterior da China."],
+    sd:["Shandong · 山东","Motos, e-bikes e pneus","De onde vem a maior parte das motos, e-bikes e pneus que importamos."],
+    xm:["Xiamen · 厦门","Vestuário","Roupas esportivas e activewear premium."],
+    yw:["Yiwu · 义乌","Atacado","O maior centro atacadista da China: acessórios e itens de alto giro."],
+    sz:["Shenzhen · 深圳","Tecnologia","Polo de tecnologia: baterias, carregadores e automação."]},
+  chHint:"Toque nos pontos do mapa",
   chEyebrow:"Presença na China", chTitle:'A gente vai <span class="grad">até a fábrica</span>',
   chLead:"Participamos da Feira de Cantão, em Guangzhou, a maior feira de comércio exterior da China, e visitamos pessoalmente as fábricas com que trabalhamos. É lá que encontramos, testamos e negociamos cada produto que chega ao Brasil.",
-  chList:li(["Feira de Cantão, em Guangzhou","Visitas a fábricas em Shenzhen, Yiwu e região","Negociação direta, sem intermediários"]), chCap:"Feira de Cantão · Guangzhou",
+  chList:li(["Feira de Cantão, em Guangzhou","Fábricas em Shandong, Xiamen, Shenzhen e Yiwu","Negociação direta, sem intermediários"]), chCap:"Feira de Cantão · Guangzhou",
   odOpt:"Importação sob demanda", torqueOpt:"Linha Torque (academias)"
 },
 en:{
@@ -1037,9 +1061,15 @@ en:{
   tqf3t:"Tested in our own gyms", tqf3d:"The same equipment is in daily use across the Torque Fit network",
   tqCta:"Equip my gym", tqLink:"Torque Fit on Instagram", tqSite:"Visit Torque Fit", tqSub:"by Mercomex", tqBadge:"Direct purchase · For gyms",
   tqProofT:"Gyms already training with Torque", tqMsg:"Hi! I'm interested in the Torque line for my gym.",
+  chPins:{gz:["Guangzhou · 广州","Canton Fair","Suppliers from all our sectors, gathered at China's largest trade fair."],
+    sd:["Shandong · 山东","Motorcycles, e-bikes & tires","Where most of the motorcycles, e-bikes and tires we import come from."],
+    xm:["Xiamen · 厦门","Apparel","Premium sportswear and activewear."],
+    yw:["Yiwu · 义乌","Wholesale","China's largest wholesale hub: accessories and fast-moving goods."],
+    sz:["Shenzhen · 深圳","Technology","Tech hub: batteries, chargers and automation."]},
+  chHint:"Tap the points on the map",
   chEyebrow:"Presence in China", chTitle:'We go <span class="grad">to the factory</span>',
   chLead:"We attend the Canton Fair in Guangzhou, China's largest trade fair, and visit the factories we work with in person. That's where we find, test and negotiate every product that reaches Brazil.",
-  chList:li(["Canton Fair, Guangzhou","Factory visits in Shenzhen, Yiwu and beyond","Direct negotiation, no middlemen"]), chCap:"Canton Fair · Guangzhou",
+  chList:li(["Canton Fair, Guangzhou","Factories in Shandong, Xiamen, Shenzhen and Yiwu","Direct negotiation, no middlemen"]), chCap:"Canton Fair · Guangzhou",
   odOpt:"Import on demand", torqueOpt:"Torque line (gyms)"
 },
 zh:{
@@ -1074,9 +1104,15 @@ zh:{
   tqf3t:"自家健身房实测", tqf3d:"同款器材每天在 Torque Fit 门店使用",
   tqCta:"为我的健身房选购", tqLink:"Torque Fit Instagram", tqSite:"了解 Torque Fit", tqSub:"by Mercomex", tqBadge:"直接采购 · 面向健身房",
   tqProofT:"使用 Torque 的健身房", tqMsg:"您好！我对 Torque 健身器材感兴趣。",
+  chPins:{gz:["广州 · Guangzhou","广交会","我们所有领域的供应商，汇聚于中国最大的外贸展会。"],
+    sd:["山东 · Shandong","摩托车、电动自行车与轮胎","我们进口的大部分摩托车、电动自行车和轮胎来自这里。"],
+    xm:["厦门 · Xiamen","服装","高端运动服饰。"],
+    yw:["义乌 · Yiwu","小商品批发","中国最大的批发中心：配件与快消商品。"],
+    sz:["深圳 · Shenzhen","科技","科技中心：电池、充电设备与自动化。"]},
+  chHint:"点击地图上的地点",
   chEyebrow:"扎根中国", chTitle:'我们<span class="grad">亲赴工厂</span>',
   chLead:"我们参加在广州举办的中国最大的外贸展会——广交会，并亲自走访合作工厂。每一件运往巴西的产品，都是我们在那里发现、测试并谈妥的。",
-  chList:li(["广交会（广州）","走访深圳、义乌等地工厂","直接谈判，没有中间商"]), chCap:"广交会 · 广州",
+  chList:li(["广交会（广州）","走访山东、厦门、深圳、义乌等地工厂","直接谈判，没有中间商"]), chCap:"广交会 · 广州",
   odOpt:"按需进口", torqueOpt:"Torque 产品线（健身房）"
 }};
 for (const k in T2) Object.assign(T[k], T2[k]);
@@ -1092,7 +1128,7 @@ function applyLang(l){
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   document.getElementById("processGrid").innerHTML = d.steps.map((s,i) =>
     `<article class="step glass lit reveal in"><div class="num">0${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p><div class="bar"><i style="width:${Math.round((i+1)/d.steps.length*100)}%"></i></div></article>`).join("");
-  renderExplorer(); renderExtras();
+  renderExplorer(); renderExtras(); if (document.getElementById("chInfo")) showPin(chKey);
   bindLight();
   try{ localStorage.setItem("mx-lang", lang); }catch(e){}
 }
@@ -1122,6 +1158,25 @@ document.addEventListener("click", e => {
 const exEl = document.getElementById("explorer");
 exEl.addEventListener("mouseenter", () => exEl.classList.add("paused"));
 exEl.addEventListener("mouseleave", () => exEl.classList.remove("paused"));
+
+
+function showPin(k){
+  chKey = k;
+  const d = T[lang].chPins[k];
+  document.querySelectorAll(".ch-map .pin").forEach(g => g.classList.toggle("active", g.dataset.k === k));
+  document.querySelectorAll(".ch-map .arcs path").forEach(a => a.classList.toggle("on", a.dataset.k === k || k === "gz"));
+  const box = document.getElementById("chInfo"); if (!box) return;
+  document.getElementById("chInfoK").textContent = d[0];
+  document.getElementById("chInfoT").textContent = d[1];
+  document.getElementById("chInfoD").textContent = d[2];
+  box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap");
+}
+document.querySelectorAll(".ch-map .pin").forEach(g => {
+  const go = () => { chAuto = false; showPin(g.dataset.k); };
+  g.addEventListener("click", go); g.addEventListener("mouseenter", go); g.addEventListener("focus", go);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+});
+setInterval(() => { if (chAuto && document.getElementById("chInfo")) showPin(MAP_ORDER[(MAP_ORDER.indexOf(chKey) + 1) % MAP_ORDER.length]); }, 3500);
 
 /* Menu mobile */
 const mm = document.getElementById("mobileMenu");
