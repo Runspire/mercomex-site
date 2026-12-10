@@ -400,12 +400,13 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
   nav.tabbar.show{transform:none}
   .tabbar a{flex:1;min-width:0;padding:0 4px;font-size:10px}
   .wa-float{bottom:calc(92px + env(safe-area-inset-bottom));width:52px;height:52px}
-  .hero-bg::after{background:linear-gradient(180deg,rgba(13,31,61,.72) 0%,rgba(13,31,61,.62) 45%,rgba(13,31,61,.82) 80%,var(--bg) 100%)}
+  .hero-bg::after{background:linear-gradient(180deg,rgba(8,18,36,.78) 0%,rgba(8,18,36,.5) 30%,rgba(8,18,36,.22) 58%,rgba(8,18,36,.45) 82%,var(--bg) 100%)}
+  .hero-bg video,.hero-bg img{object-position:50% 62%}
+  .hero .lead{text-shadow:0 1px 14px rgba(0,0,0,.55)}
   footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){nav.tabbar,.tb-ind{transition:none}}
 .ch-film.vert{aspect-ratio:9/16;max-height:calc(100svh - 120px);margin-inline:auto}
-@media (max-width:760px){.hero-bg{display:none}}
 
 /* ── Animações de entrada ── */
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -519,7 +520,7 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
 <main id="top">
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw="><img src="media/hero.jpg" alt="" fetchpriority="high"></picture><video muted loop playsinline preload="none"></video></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="media/hero-sh.jpg"><img src="media/hero.jpg" alt="" fetchpriority="high"></picture><video muted loop playsinline preload="none"></video></div>
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow reveal" data-i18n="heroEyebrow"></span>
@@ -1272,11 +1273,12 @@ function bindLight(){
   const save = navigator.connection && navigator.connection.saveData;
   const desk = matchMedia("(min-width:761px)");
   if (v && !reduce && !save) {
-    const load = () => { if (!desk.matches) return; if (!v.src) { v.preload = "auto"; v.src = "media/hero.mp4"; } v.play().catch(() => {}); };
+    const pick = () => desk.matches ? "media/hero.mp4" : "media/hero-sh.mp4";
+    const load = () => { const src = pick(); if (!v.src.endsWith(src)) { v.classList.remove("on"); v.preload = "auto"; v.src = src; } v.play().catch(() => {}); };
     v.addEventListener("playing", () => v.classList.add("on"));
     load();
     desk.addEventListener("change", load);
-    new IntersectionObserver(es => es.forEach(e => { if (!v.src || !desk.matches) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(hero);
+    new IntersectionObserver(es => es.forEach(e => { if (!v.src) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(hero);
   }
 
   const bar = document.getElementById("tabbar"), ind = document.getElementById("tbInd");
