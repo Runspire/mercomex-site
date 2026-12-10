@@ -315,6 +315,12 @@ h2{font-size:clamp(32px,4.4vw,52px);margin:18px 0 18px}
 .ch-hint{position:absolute;right:18px;bottom:16px;font-size:12px;color:var(--ink-3)}
 .ch-cap{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:999px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .ch-cap i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.ch-film{position:relative;margin-top:56px;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:16/9;padding:0;background:#0a1626}
+.ch-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ch-film .ctl{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,22,38,.42);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:.8;transition:opacity .3s,transform .3s}
+.ch-film .ctl:hover{opacity:1;transform:scale(1.06)}
+.ch-film .ctl svg{width:16px;height:16px}
+.ch-film .ctl .i-play{display:none}.ch-film.paused .ctl .i-play{display:block}.ch-film.paused .ctl .i-pause{display:none}
 .ch-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:40px}
 .ch-gallery figure{border-radius:var(--r-md);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow)}
 .ch-gallery img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -626,6 +632,7 @@ footer{padding:40px 0 50px}
       <div class="ch-hint" data-i18n="chHint"></div>
     </div>
   </div>
+  <div class="wrap" id="chFilmWrap" hidden><div class="ch-film glass reveal" id="chFilm"></div></div>
   <div class="wrap ch-gallery" id="chGallery" hidden></div>
 </section>
 
@@ -733,8 +740,8 @@ const TORQUE = {
   ]
 };
 const CHINA = {
-  video: "",                // ex.: "media/china.mp4"
-  poster: "",               // ex.: "media/china-capa.jpg"
+  video: "media/china.mp4", // vídeo da China (bloco próprio abaixo do mapa)
+  poster: "media/china.jpg",
   fotos: []                 // ex.: ["media/cantao-1.jpg", "media/fabrica-2.jpg"]
 };
 
@@ -790,10 +797,21 @@ function renderExtras(){
   document.getElementById("tqProof").hidden = !hasProof;
   document.getElementById("tqQuotes").innerHTML = TORQUE.depoimentos.map(q => `<article class="tq-q glass lit"><p>“${esc(q.texto)}”</p><div class="who"><b>${esc(q.nome)}</b>${q.academia ? " · " + esc(q.academia) : ""}</div></article>`).join("");
   document.getElementById("tqGyms").innerHTML = TORQUE.academias.map(a => typeof a === "string" ? `<span>${esc(a)}</span>` : `<img src="${esc(a.logo)}" alt="${esc(a.nome || "")}" loading="lazy">`).join("");
-  const frame = document.getElementById("chFrame");
-  if (CHINA.video && !frame.querySelector("video")) {
-    document.getElementById("chMap").remove();
-    frame.insertAdjacentHTML("afterbegin", `<video src="${esc(CHINA.video)}" ${CHINA.poster ? `poster="${esc(CHINA.poster)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>`);
+  const film = document.getElementById("chFilm");
+  if (CHINA.video && !film.querySelector("video")) {
+    document.getElementById("chFilmWrap").hidden = false;
+    film.innerHTML = `<video ${CHINA.poster ? `poster="${esc(CHINA.poster)}"` : ""} muted loop playsinline preload="none" aria-label="Mercomex na China: Feira de Cantão, fábricas e embarque"></video>
+      <button class="ctl" type="button" aria-label="Pausar/reproduzir"><svg class="i-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg></button>`;
+    const v = film.querySelector("video"), btn = film.querySelector(".ctl");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let user = false;
+    const sync = () => film.classList.toggle("paused", v.paused);
+    v.addEventListener("play", sync); v.addEventListener("pause", sync); sync();
+    btn.addEventListener("click", () => { user = true; if (!v.src) v.src = CHINA.video; v.paused ? v.play() : v.pause(); });
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { if (!v.src) v.src = CHINA.video; if (!reduce && !user) v.play().catch(() => {}); }
+      else if (!v.paused && !user) v.pause();
+    }), { rootMargin: "200px 0px" }).observe(film);
   }
   const g = document.getElementById("chGallery");
   g.hidden = !CHINA.fotos.length;
