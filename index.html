@@ -315,7 +315,7 @@ h2{font-size:clamp(32px,4.4vw,52px);margin:18px 0 18px}
 .ch-hint{position:absolute;right:18px;bottom:16px;font-size:12px;color:var(--ink-3)}
 .ch-cap{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:999px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .ch-cap i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
-.ch-film{position:relative;margin-top:56px;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:16/9;padding:0;background:#0a1626}
+.ch-film{position:relative;margin-top:40px;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:16/9;padding:0;background:#0a1626}
 .ch-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ch-film .ctl{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,22,38,.42);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:.8;transition:opacity .3s,transform .3s}
 .ch-film .ctl:hover{opacity:1;transform:scale(1.06)}
@@ -404,6 +404,8 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
   footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){nav.tabbar,.tb-ind{transition:none}}
+.ch-film.vert{aspect-ratio:9/16;max-height:calc(100svh - 120px);margin-inline:auto}
+@media (max-width:760px){.hero-bg{display:none}}
 
 /* ── Animações de entrada ── */
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -517,7 +519,7 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
 <main id="top">
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><img src="media/hero.jpg" alt="" fetchpriority="high"><video muted loop playsinline preload="none"></video></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw="><img src="media/hero.jpg" alt="" fetchpriority="high"></picture><video muted loop playsinline preload="none"></video></div>
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow reveal" data-i18n="heroEyebrow"></span>
@@ -600,6 +602,7 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
         <a href="#contato" class="btn btn-primary" data-model="odOpt" data-i18n="heroCta1"></a>
       </div>
     </div>
+    <div id="chFilmWrap" hidden><div class="ch-film glass reveal" id="chFilm"></div></div>
   </div>
 </section>
 
@@ -671,7 +674,6 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
       <div class="ch-hint" data-i18n="chHint"></div>
     </div>
   </div>
-  <div class="wrap" id="chFilmWrap" hidden><div class="ch-film glass reveal" id="chFilm"></div></div>
   <div class="wrap ch-gallery" id="chGallery" hidden></div>
 </section>
 
@@ -787,8 +789,10 @@ const TORQUE = {
   ]
 };
 const CHINA = {
-  video: "media/china.mp4", // vídeo da China (bloco próprio abaixo do mapa)
+  video: "media/china.mp4", // vídeo da China (bloco em "Como atuamos")
   poster: "media/china.jpg",
+  videoV: "media/china-v.mp4", // versão vertical para celular
+  posterV: "media/china-v.jpg",
   fotos: []                 // ex.: ["media/cantao-1.jpg", "media/fabrica-2.jpg"]
 };
 
@@ -847,16 +851,19 @@ function renderExtras(){
   const film = document.getElementById("chFilm");
   if (CHINA.video && !film.querySelector("video")) {
     document.getElementById("chFilmWrap").hidden = false;
-    film.innerHTML = `<video ${CHINA.poster ? `poster="${esc(CHINA.poster)}"` : ""} muted loop playsinline preload="none" aria-label="Mercomex na China: Feira de Cantão, fábricas e embarque"></video>
+    const mob = matchMedia("(max-width:760px)").matches && CHINA.videoV;
+    const VSRC = mob ? CHINA.videoV : CHINA.video, VPOS = mob ? (CHINA.posterV || "") : CHINA.poster;
+    film.classList.toggle("vert", !!mob);
+    film.innerHTML = `<video ${VPOS ? `poster="${esc(VPOS)}"` : ""} muted loop playsinline preload="none" aria-label="Mercomex na China: Feira de Cantão, fábricas e embarque"></video>
       <button class="ctl" type="button" aria-label="Pausar/reproduzir"><svg class="i-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><svg class="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11a.6.6 0 0 0 .9.5l9-5.5a.6.6 0 0 0 0-1l-9-5.5a.6.6 0 0 0-.9.5z"/></svg></button>`;
     const v = film.querySelector("video"), btn = film.querySelector(".ctl");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let user = false;
     const sync = () => film.classList.toggle("paused", v.paused);
     v.addEventListener("play", sync); v.addEventListener("pause", sync); sync();
-    btn.addEventListener("click", () => { user = true; if (!v.src) v.src = CHINA.video; v.paused ? v.play() : v.pause(); });
+    btn.addEventListener("click", () => { user = true; if (!v.src) v.src = VSRC; v.paused ? v.play() : v.pause(); });
     new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { if (!v.src) v.src = CHINA.video; if (!reduce && !user) v.play().catch(() => {}); }
+      if (e.isIntersecting) { if (!v.src) v.src = VSRC; if (!reduce && !user) v.play().catch(() => {}); }
       else if (!v.paused && !user) v.pause();
     }), { rootMargin: "200px 0px" }).observe(film);
   }
@@ -1263,13 +1270,13 @@ function bindLight(){
   const hero = document.querySelector(".hero"), v = document.querySelector(".hero-bg video");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const save = navigator.connection && navigator.connection.saveData;
+  const desk = matchMedia("(min-width:761px)");
   if (v && !reduce && !save) {
-    const pick = () => matchMedia("(max-aspect-ratio: 1/1)").matches ? "media/hero-v.mp4" : "media/hero.mp4";
-    const load = () => { const src = pick(); if (!v.src.endsWith(src)) { v.src = src; } v.play().then(() => v.classList.add("on")).catch(() => {}); };
+    const load = () => { if (!desk.matches) return; if (!v.src) { v.preload = "auto"; v.src = "media/hero.mp4"; } v.play().catch(() => {}); };
     v.addEventListener("playing", () => v.classList.add("on"));
-    if (document.readyState === "complete") setTimeout(load, 300); else addEventListener("load", () => setTimeout(load, 300));
-    new IntersectionObserver(es => es.forEach(e => { if (!v.src) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(hero);
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (v.src && !v.src.endsWith(pick())) load(); }, 400); });
+    load();
+    desk.addEventListener("change", load);
+    new IntersectionObserver(es => es.forEach(e => { if (!v.src || !desk.matches) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(hero);
   }
 
   const bar = document.getElementById("tabbar"), ind = document.getElementById("tbInd");
