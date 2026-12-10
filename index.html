@@ -522,7 +522,7 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
 <main id="top">
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="media/hero-sh.jpg"><img src="media/hero.jpg" alt="" fetchpriority="high"></picture><video muted loop playsinline preload="none"></video></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="media/hero-sh.jpg?v=2"><img src="media/hero.jpg" alt="" fetchpriority="high"></picture><video muted loop playsinline preload="none"></video></div>
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow reveal" data-i18n="heroEyebrow"></span>
@@ -772,7 +772,8 @@ const tg = a => a.map(t => `<span>${t}</span>`).join("");
 
 /* ═════════ CONTEÚDO EDITÁVEL ═════════
    Torque: preencha para aparecer a prova social e o link no site.
-   CHINA: coloque o caminho do vídeo/fotos (ex.: "media/cantao.mp4") quando tiver. */
+   CHINA: coloque o caminho do vídeo/fotos (ex.: "media/cantao.mp4") quando tiver.
+   Arquivos em /media ficam em cache por 1 ano (vercel.json): ao trocar um arquivo, mude o ?v= no caminho. */
 const TORQUE = {
   instagram: "https://www.instagram.com/torque.fit/",
   site: "https://www.torquefitacademias.com.br/evo/7921/page/landing-page",
@@ -782,9 +783,9 @@ const TORQUE = {
   ]
 };
 const CHINA = {
-  video: "media/china.mp4", // vídeo da China (bloco em "Como atuamos")
+  video: "media/china.mp4?v=2", // vídeo da China (bloco em "Como atuamos")
   poster: "media/china.jpg",
-  videoV: "media/china-v.mp4", // versão vertical para celular
+  videoV: "media/china-v.mp4?v=2", // versão vertical para celular
   posterV: "media/china-v.jpg",
   fotos: []                 // ex.: ["media/cantao-1.jpg", "media/fabrica-2.jpg"]
 };
@@ -854,7 +855,7 @@ function renderExtras(){
     let user = false;
     const sync = () => film.classList.toggle("paused", v.paused);
     v.addEventListener("play", sync); v.addEventListener("pause", sync); sync();
-    btn.addEventListener("click", () => { user = true; if (!v.src) v.src = VSRC; v.paused ? v.play() : v.pause(); });
+    btn.addEventListener("click", () => { user = true; v.dataset.user = "1"; if (!v.src) v.src = VSRC; v.paused ? v.play() : v.pause(); });
     new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { if (!v.src) v.src = VSRC; if (!reduce && !user) v.play().catch(() => {}); }
       else if (!v.paused && !user) v.pause();
@@ -1265,13 +1266,22 @@ function bindLight(){
   const save = navigator.connection && navigator.connection.saveData;
   const desk = matchMedia("(min-width:761px)");
   if (v && !reduce && !save) {
-    const pick = () => desk.matches ? "media/hero.mp4" : "media/hero-sh.mp4";
+    const pick = () => desk.matches ? "media/hero.mp4?v=2" : "media/hero-sh.mp4?v=2";
     const load = () => { const src = pick(); if (!v.src.endsWith(src)) { v.classList.remove("on"); v.preload = "auto"; v.src = src; } v.play().catch(() => {}); };
     v.addEventListener("playing", () => v.classList.add("on"));
     load();
     desk.addEventListener("change", load);
     new IntersectionObserver(es => es.forEach(e => { if (!v.src) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(hero);
   }
+
+  // iOS (modo de pouco consumo) bloqueia autoplay: tenta de novo no primeiro toque/rolagem
+  const kick = () => {
+    document.querySelectorAll(".hero-bg video, #chFilm video").forEach(x => {
+      if (!x.src || !x.paused || x.dataset.user) return;
+      const r = x.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) x.play().catch(() => {});
+    });
+  };
+  ["touchstart", "pointerdown", "scroll", "keydown"].forEach(ev => addEventListener(ev, kick, { passive: true }));
 
   const bar = document.getElementById("tabbar"), ind = document.getElementById("tbInd");
   const links = [...bar.querySelectorAll("a")];
