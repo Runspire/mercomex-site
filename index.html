@@ -369,13 +369,13 @@ footer{padding:40px 0 50px}
 
 /* ── Hero com vídeo ── */
 .hero{position:relative;isolation:isolate;overflow:hidden}
-.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%)}
 .hero-bg video,.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-bg video{opacity:0;transition:opacity 1.2s ease}
 .hero-bg video.on{opacity:1}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,rgba(13,31,61,.94) 0%,rgba(13,31,61,.80) 38%,rgba(13,31,61,.42) 72%,rgba(13,31,61,.30) 100%),
-  linear-gradient(180deg,rgba(13,31,61,.55) 0%,rgba(13,31,61,0) 22%,rgba(13,31,61,0) 70%,var(--bg) 100%)}
+  linear-gradient(180deg,rgba(13,31,61,.55) 0%,rgba(13,31,61,0) 22%)}
 
 /* ── Barra de atalhos (estilo app) ── */
 nav.tabbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;display:flex;gap:2px;padding:6px;border-radius:999px;
@@ -400,7 +400,7 @@ nav.tabbar.show{transform:translate(-50%,0);opacity:1}
   nav.tabbar.show{transform:none}
   .tabbar a{flex:1;min-width:0;padding:0 4px;font-size:10px}
   .wa-float{bottom:calc(92px + env(safe-area-inset-bottom));width:52px;height:52px}
-  .hero-bg::after{background:linear-gradient(180deg,rgba(8,18,36,.78) 0%,rgba(8,18,36,.5) 30%,rgba(8,18,36,.22) 58%,rgba(8,18,36,.45) 82%,var(--bg) 100%)}
+  .hero-bg::after{background:linear-gradient(180deg,rgba(8,18,36,.78) 0%,rgba(8,18,36,.5) 30%,rgba(8,18,36,.3) 58%,rgba(8,18,36,.5) 100%)}
   .hero-bg video,.hero-bg img{object-position:50% 62%}
   .hero .lead{text-shadow:0 1px 14px rgba(0,0,0,.55)}
   footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
